@@ -57,4 +57,17 @@ class AdminController extends Controller
         $categories = Category::withCount('books')->latest()->paginate(10);
         return view('admin.categories', compact('categories'));
     }
+
+    public function notifications()
+    {
+        // Dummy notifikasi admin
+        $dummyNotifications = collect([
+            ['type' => 'info',    'icon' => 'user-plus',      'color' => 'blue',   'title' => 'Penjual Baru Terdaftar',          'message' => 'Gramedia Official mendaftar sebagai toko baru.',                          'time' => '10 menit yang lalu', 'read' => false],
+            ['type' => 'sale',    'icon' => 'shopping-cart',  'color' => 'green',  'title' => 'Pesanan Baru Masuk',               'message' => 'Rizky Pratama membeli Atomic Habits. Total Rp 89.000.',                   'time' => '2 jam yang lalu',    'read' => false],
+            ['type' => 'warning', 'icon' => 'shield-alert',   'color' => 'red',    'title' => 'Upaya Login Mencurigakan',         'message' => 'Percobaan login gagal dari IP 192.168.1.50.',                             'time' => '1 hari yang lalu',   'read' => true],
+            ['type' => 'info',    'icon' => 'settings',       'color' => 'slate',  'title' => 'Sistem Berjalan Normal',           'message' => 'Semua layanan platform beroperasi dengan baik.',                          'time' => '2 hari yang lalu',   'read' => true],
+        ]);
+        return view('admin.notifications', compact('dummyNotifications'));
+    }
 }
+

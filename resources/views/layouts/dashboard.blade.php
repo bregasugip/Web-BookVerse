@@ -84,7 +84,14 @@
                         class="absolute right-0 mt-2 w-80 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-gray-200 dark:border-slate-700 z-50 overflow-hidden">
                         <div class="px-4 py-3 border-b border-gray-100 dark:border-slate-700 flex items-center justify-between">
                             <span class="font-bold text-sm text-gray-900 dark:text-white">Notifikasi</span>
-                            <button class="text-xs text-blue-500 hover:text-blue-600 font-semibold">Tandai semua dibaca</button>
+                            @php
+                                $markAllUrl = match(auth()->user()->role ?? '') {
+                                    'admin'  => '/admin/notifications/mark-all-read',
+                                    'seller' => '/seller/notifications/mark-all-read',
+                                    default  => '/buyer/notifications/mark-all-read',
+                                };
+                            @endphp
+                            <a href="{{ $markAllUrl }}" class="text-xs text-blue-500 hover:text-blue-600 font-semibold transition-colors">Tandai semua dibaca</a>
                         </div>
                         <div class="max-h-64 overflow-y-auto divide-y divide-gray-100 dark:divide-slate-700">
                             @if(auth()->check() && auth()->user()->role === 'admin')
@@ -120,25 +127,38 @@
                                     </div>
                                 </a>
                             @elseif(auth()->check() && auth()->user()->role === 'seller')
-                                <!-- Seller Notifications -->
-                                <a href="/seller/orders" class="flex gap-3 p-3 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
+                                <!-- Seller Notifications (sinkron dengan halaman notifikasi) -->
+                                <a href="/seller/orders" class="flex gap-3 p-3 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors relative">
+                                    <div class="absolute top-3 right-3 w-2 h-2 bg-red-500 rounded-full"></div>
                                     <div class="w-8 h-8 rounded-full bg-green-50 dark:bg-green-900/30 text-green-500 flex items-center justify-center flex-shrink-0">
                                         <x-lucide-shopping-bag class="w-4 h-4" />
                                     </div>
                                     <div class="text-left">
-                                        <p class="text-xs font-semibold text-gray-900 dark:text-white">Buku Anda Terjual!</p>
+                                        <p class="text-xs font-semibold text-gray-900 dark:text-white">Buku Anda Terjual! 🎉</p>
                                         <p class="text-[11px] text-gray-400 mt-0.5">Atomic Habits dipesan oleh Rizky Pratama.</p>
                                         <p class="text-[10px] text-gray-400 mt-1">10 menit yang lalu</p>
                                     </div>
                                 </a>
-                                <a href="/seller/books" class="flex gap-3 p-3 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
+                                <a href="/seller/books" class="flex gap-3 p-3 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors relative">
+                                    <div class="absolute top-3 right-3 w-2 h-2 bg-red-500 rounded-full"></div>
                                     <div class="w-8 h-8 rounded-full bg-yellow-50 dark:bg-yellow-900/30 text-yellow-500 flex items-center justify-center flex-shrink-0">
                                         <x-lucide-alert-triangle class="w-4 h-4" />
                                     </div>
                                     <div class="text-left">
-                                        <p class="text-xs font-semibold text-gray-900 dark:text-white">Stok buku hampir habis</p>
-                                        <p class="text-[11px] text-gray-400 mt-0.5">Stok buku Deep Work sisa 2 pcs.</p>
+                                        <p class="text-xs font-semibold text-gray-900 dark:text-white">Stok Buku Hampir Habis ⚠️</p>
+                                        <p class="text-[11px] text-gray-400 mt-0.5">Stok buku "Deep Work" hanya sisa 2 pcs.</p>
                                         <p class="text-[10px] text-gray-400 mt-1">3 jam yang lalu</p>
+                                    </div>
+                                </a>
+                                <a href="/seller/reviews" class="flex gap-3 p-3 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors relative">
+                                    <div class="absolute top-3 right-3 w-2 h-2 bg-red-500 rounded-full"></div>
+                                    <div class="w-8 h-8 rounded-full bg-amber-50 dark:bg-amber-900/30 text-amber-500 flex items-center justify-center flex-shrink-0">
+                                        <x-lucide-star class="w-4 h-4" />
+                                    </div>
+                                    <div class="text-left">
+                                        <p class="text-xs font-semibold text-gray-900 dark:text-white">Ulasan Baru Diterima ★</p>
+                                        <p class="text-[11px] text-gray-400 mt-0.5">Siti Aminah memberi bintang 5 untuk "Sapiens".</p>
+                                        <p class="text-[10px] text-gray-400 mt-1">5 jam yang lalu</p>
                                     </div>
                                 </a>
                             @else
@@ -165,8 +185,17 @@
                                 </a>
                             @endif
                         </div>
-                        <div class="px-4 py-2 bg-gray-50 dark:bg-slate-900/40 text-center border-t border-gray-100 dark:border-slate-700">
-                            <a href="#" class="text-xs text-blue-500 hover:text-blue-600 font-semibold">Lihat semua notifikasi</a>
+                        <div class="px-4 py-3 bg-gray-50 dark:bg-slate-900/40 text-center border-t border-gray-100 dark:border-slate-700">
+                            @php
+                                $notifPageUrl = match(auth()->user()->role ?? '') {
+                                    'admin'  => '/admin/notifications',
+                                    'seller' => '/seller/notifications',
+                                    default  => '/buyer/notifications',
+                                };
+                            @endphp
+                            <a href="{{ $notifPageUrl }}" class="text-xs text-blue-500 hover:text-blue-600 font-bold transition-colors inline-flex items-center gap-1">
+                                Lihat semua notifikasi <span>&rarr;</span>
+                            </a>
                         </div>
                     </div>
                 </div>

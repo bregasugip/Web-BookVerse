@@ -224,10 +224,11 @@
                     Sistem
                 </button>
             </div>
-            <button class="text-xs font-semibold text-blue-500 hover:text-blue-600 transition-colors flex items-center gap-1.5">
+            <a href="/seller/notifications/mark-all-read"
+               class="text-xs font-semibold text-blue-500 hover:text-blue-600 transition-colors flex items-center gap-1.5">
                 <x-lucide-check-check class="w-4 h-4" />
                 Tandai semua dibaca
-            </button>
+            </a>
         </div>
     </div>
 
