@@ -100,11 +100,13 @@
                     @foreach($dummyOrders as $item)
                     @php
                         $statusLabel = match($item['status']) {
-                            'delivered'  => ['Selesai',       'bg-green-100  dark:bg-green-900/30  text-green-700  dark:text-green-400'],
-                            'shipped'    => ['Dikirim',       'bg-blue-100   dark:bg-blue-900/30   text-blue-700   dark:text-blue-400'],
-                            'processing' => ['Diproses',      'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400'],
-                            'pending'    => ['Menunggu Bayar','bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400'],
-                            default      => ['Dibatalkan',    'bg-red-100    dark:bg-red-900/30    text-red-700    dark:text-red-400'],
+                            'delivered'  => ['Selesai',         'bg-green-100  dark:bg-green-900/30  text-green-700  dark:text-green-400'],
+                            'shipped'    => ['Dikirim',         'bg-blue-100   dark:bg-blue-900/30   text-blue-700   dark:text-blue-400'],
+                            'processing' => ['Diproses',        'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400'],
+                            'paid'       => ['Sudah Dibayar',   'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400'],
+                            'pending'    => ['Menunggu Bayar',  'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400'],
+                            'cancelled'  => ['Dibatalkan',      'bg-red-100    dark:bg-red-900/30    text-red-700    dark:text-red-400'],
+                            default      => ['Tidak Diketahui', 'bg-gray-100   dark:bg-gray-900/30   text-gray-700   dark:text-gray-400'],
                         };
                     @endphp
                     <tr class="hover:bg-gray-50 dark:hover:bg-slate-700/30 transition-colors group">
@@ -142,11 +144,13 @@
                     @php
                         $status = $item->order->status ?? 'pending';
                         $statusLabel = match($status) {
-                            'delivered'  => ['Selesai',       'bg-green-100  dark:bg-green-900/30  text-green-700  dark:text-green-400'],
-                            'shipped'    => ['Dikirim',       'bg-blue-100   dark:bg-blue-900/30   text-blue-700   dark:text-blue-400'],
-                            'processing' => ['Diproses',      'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400'],
-                            'pending'    => ['Menunggu Bayar','bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400'],
-                            default      => ['Dibatalkan',    'bg-red-100    dark:bg-red-900/30    text-red-700    dark:text-red-400'],
+                            'delivered'  => ['Selesai',         'bg-green-100  dark:bg-green-900/30  text-green-700  dark:text-green-400'],
+                            'shipped'    => ['Dikirim',         'bg-blue-100   dark:bg-blue-900/30   text-blue-700   dark:text-blue-400'],
+                            'processing' => ['Diproses',        'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400'],
+                            'paid'       => ['Sudah Dibayar',   'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400'],
+                            'pending'    => ['Menunggu Bayar',  'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400'],
+                            'cancelled'  => ['Dibatalkan',      'bg-red-100    dark:bg-red-900/30    text-red-700    dark:text-red-400'],
+                            default      => ['Tidak Diketahui', 'bg-gray-100   dark:bg-gray-900/30   text-gray-700   dark:text-gray-400'],
                         };
                     @endphp
                     <tr class="hover:bg-gray-50 dark:hover:bg-slate-700/30 transition-colors group">

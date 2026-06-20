@@ -38,7 +38,7 @@
 {{-- Notifications List --}}
 <div class="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm overflow-hidden">
     <div class="divide-y divide-gray-50 dark:divide-slate-700">
-        @foreach($dummyNotifications as $notif)
+        @forelse($notifications as $notif)
         @php
             $colorMap = [
                 'blue'   => ['bg-blue-50 dark:bg-blue-900/20',   'text-blue-500'],
@@ -66,7 +66,12 @@
                 <p class="text-sm text-gray-500 dark:text-slate-400 mt-0.5">{{ $notif['message'] }}</p>
             </div>
         </div>
-        @endforeach
+        @empty
+        <div class="p-8 text-center text-gray-500 dark:text-gray-400">
+            <x-lucide-bell-off class="w-12 h-12 mx-auto mb-2 text-gray-300" />
+            <p>Tidak ada notifikasi</p>
+        </div>
+        @endforelse
     </div>
 </div>
 @endsection

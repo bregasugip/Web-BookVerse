@@ -88,7 +88,7 @@
                 <div class="flex items-center gap-4">
                     {{-- Icon --}}
                     <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl flex-shrink-0 bg-red-50 dark:bg-red-900/10 border border-red-100 dark:border-red-800">
-                        {{ $category->icon ?? '📚' }}
+                        {!! $category->icon ?? '📚' !!}
                     </div>
                     {{-- Info --}}
                     <div class="flex-1 min-w-0">

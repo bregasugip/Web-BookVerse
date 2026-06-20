@@ -150,8 +150,8 @@
         {{-- Actions --}}
         <div class="px-5 py-3.5 border-t border-gray-100 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs text-gray-400">
-                @if($order->status === 'pending')
-                    ⚠️ Segera lakukan pembayaran untuk memproses pesanan
+                @if(in_array($order->status, ['pending', 'paid']))
+                    ✅ Pembayaran berhasil. Pesanan sedang menunggu diproses penjual
                 @elseif($order->status === 'shipped')
                     <x-lucide-truck class="w-4 h-4 inline-block" /> Paket sedang dalam perjalanan ke alamat kamu
                 @elseif($order->status === 'delivered')
@@ -173,7 +173,7 @@
                 @endif
 
                 {{-- Batalkan Pesanan --}}
-                @if($order->status === 'pending')
+                @if(in_array($order->status, ['pending', 'paid']))
                 <form action="{{ route('buyer.orders.cancel', $order->id) }}" method="POST"
                       onsubmit="return confirm('Batalkan pesanan ini?')">
                     @csrf

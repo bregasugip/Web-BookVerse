@@ -63,7 +63,7 @@ class BuyerController extends Controller
     public function cancelOrder($id)
     {
         $order = Order::where('user_id', Auth::id())
-            ->where('status', 'pending')
+            ->whereIn('status', ['pending', 'paid'])
             ->findOrFail($id);
 
         // Restore stock

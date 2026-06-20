@@ -31,9 +31,58 @@ class AdminController extends Controller
             ->take(5)
             ->get();
 
+        // Revenue per bulan tahun ini
+        $revenueByMonth = Order::where('status', 'delivered')
+            ->whereYear('created_at', now()->year)
+            ->select(DB::raw('MONTH(created_at) as month'), DB::raw('SUM(total) as revenue'))
+            ->groupBy('month')
+            ->pluck('revenue', 'month');
+
+        // Isi bulan yang kosong dengan 0
+        $monthlyRevenue = [];
+        for ($i = 1; $i <= 12; $i++) {
+            $monthlyRevenue[] = round(($revenueByMonth[$i] ?? 0) / 1000000, 2); // Convert ke juta
+        }
+
+        // Penjualan per kategori (berdasarkan jumlah order items)
+        $salesByCategory = DB::table('order_items')
+            ->join('books', 'order_items.book_id', '=', 'books.id')
+            ->join('categories', 'books.category_id', '=', 'categories.id')
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            ->where('orders.status', 'delivered')
+            ->select('categories.name', DB::raw('SUM(order_items.quantity) as total_sold'))
+            ->groupBy('categories.id', 'categories.name')
+            ->orderByDesc('total_sold')
+            ->get();
+
+        // Calculate percentages
+        $totalSold = $salesByCategory->sum('total_sold');
+        $categoryData = [];
+        $categoryLabels = [];
+        $categoryPercentages = [];
+        
+        foreach ($salesByCategory->take(4) as $cat) {
+            $percentage = $totalSold > 0 ? round(($cat->total_sold / $totalSold) * 100) : 0;
+            $categoryLabels[] = $cat->name;
+            $categoryData[] = $cat->total_sold;
+            $categoryPercentages[$cat->name] = $percentage . '%';
+        }
+
+        // Buku terlaris
+        $topBooks = DB::table('order_items')
+            ->join('books', 'order_items.book_id', '=', 'books.id')
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            ->where('orders.status', 'delivered')
+            ->select('books.id', 'books.title', 'books.author', DB::raw('SUM(order_items.quantity) as total_sold'))
+            ->groupBy('books.id', 'books.title', 'books.author')
+            ->orderByDesc('total_sold')
+            ->take(5)
+            ->get();
+
         return view('admin.dashboard', compact(
             'totalUsers', 'totalSellers', 'totalBooks',
-            'totalOrders', 'totalRevenue', 'orderStats', 'recentOrders'
+            'totalOrders', 'totalRevenue', 'orderStats', 'recentOrders',
+            'monthlyRevenue', 'categoryLabels', 'categoryData', 'categoryPercentages', 'topBooks'
         ));
     }
 
@@ -289,21 +338,60 @@ class AdminController extends Controller
     }
 
     // ─── FINANCE ─────────────────────────────────────────────────────────────────
-    public function finance()
+    public function finance(Request $request)
     {
+        // Total pendapatan (order yang delivered)
         $totalRevenue   = Order::where('status', 'delivered')->sum('total');
+        
+        // Pendapatan bulan ini
         $monthlyRevenue = Order::where('status', 'delivered')
             ->whereMonth('created_at', now()->month)
             ->whereYear('created_at', now()->year)
             ->sum('total');
 
+        // Biaya layanan platform (misal 1% dari total pendapatan)
+        $serviceFee = $totalRevenue * 0.01;
+
+        // Dana yang siap ditarik (delivered orders - orders yang sudah dibayarkan ke seller)
+        // Untuk sementara anggap semua delivered order siap ditarik
+        $availableFunds = $monthlyRevenue * 0.90; // 90% untuk seller, 10% untuk platform
+
+        // Pendapatan per bulan tahun ini
         $revenueByMonth = Order::where('status', 'delivered')
             ->whereYear('created_at', now()->year)
             ->select(DB::raw('MONTH(created_at) as month'), DB::raw('SUM(total) as revenue'))
             ->groupBy('month')
             ->pluck('revenue', 'month');
 
-        return view('admin.finance', compact('totalRevenue', 'monthlyRevenue', 'revenueByMonth'));
+        // Ambil transaksi dari database
+        $query = Order::with(['user', 'payment', 'items.book'])
+            ->whereIn('status', ['paid', 'processing', 'shipped', 'delivered', 'cancelled'])
+            ->latest();
+
+        // Filter berdasarkan jenis transaksi
+        if ($request->filled('type')) {
+            match($request->type) {
+                'income' => $query->whereIn('status', ['delivered']),
+                'refund' => $query->where('status', 'cancelled'),
+                default => null,
+            };
+        }
+
+        // Filter berdasarkan status pembayaran
+        if ($request->filled('payment_status')) {
+            $query->whereHas('payment', fn($q) => $q->where('status', $request->payment_status));
+        }
+
+        $transactions = $query->paginate(15)->withQueryString();
+
+        return view('admin.finance', compact(
+            'totalRevenue', 
+            'monthlyRevenue', 
+            'serviceFee',
+            'availableFunds',
+            'revenueByMonth', 
+            'transactions'
+        ));
     }
 
     // ─── SETTINGS ────────────────────────────────────────────────────────────────
@@ -323,17 +411,56 @@ class AdminController extends Controller
         $pendingSellers = SellerProfile::where('status', 'pending')->count();
         $pendingOrders  = Order::where('status', 'pending')->count();
 
-        $dummyNotifications = collect([
-            ['type' => 'info',    'icon' => 'user-plus',     'color' => 'blue',  'title' => 'Penjual Baru Terdaftar',    'message' => 'Gramedia Official mendaftar sebagai toko baru.',                'time' => '10 menit yang lalu', 'read' => false],
-            ['type' => 'sale',    'icon' => 'shopping-cart', 'color' => 'green', 'title' => 'Pesanan Baru Masuk',         'message' => 'Rizky Pratama membeli Atomic Habits. Total Rp 89.000.',        'time' => '2 jam yang lalu',    'read' => false],
-            ['type' => 'warning', 'icon' => 'shield-alert',  'color' => 'red',   'title' => 'Upaya Login Mencurigakan',  'message' => 'Percobaan login gagal dari IP 192.168.1.50.',                  'time' => '1 hari yang lalu',   'read' => true],
-            ['type' => 'info',    'icon' => 'settings',      'color' => 'slate', 'title' => 'Sistem Berjalan Normal',    'message' => 'Semua layanan platform beroperasi dengan baik.',               'time' => '2 hari yang lalu',   'read' => true],
-        ]);
+        // Ambil notifikasi real dari database
+        $recentSellers = User::where('role', 'seller')
+            ->with('sellerProfile')
+            ->whereHas('sellerProfile', fn($q) => $q->where('status', 'pending'))
+            ->latest()
+            ->take(3)
+            ->get();
 
-        if (session('admin_notifications_read')) {
-            $dummyNotifications = $dummyNotifications->map(fn($n) => array_merge($n, ['read' => true]));
+        $recentOrders = Order::with('user')
+            ->where('status', 'paid')
+            ->latest()
+            ->take(3)
+            ->get();
+
+        // Gabungkan notifikasi
+        $notifications = collect([]);
+        
+        foreach($recentSellers as $seller) {
+            $notifications->push([
+                'type' => 'info',
+                'icon' => 'user-plus',
+                'color' => 'blue',
+                'title' => 'Penjual Baru Terdaftar',
+                'message' => $seller->name . ' mendaftar sebagai toko baru.',
+                'time' => $seller->created_at->diffForHumans(),
+                'timestamp' => $seller->created_at->timestamp,
+                'read' => false,
+            ]);
         }
 
-        return view('admin.notifications', compact('dummyNotifications', 'pendingSellers', 'pendingOrders'));
+        foreach($recentOrders as $order) {
+            $notifications->push([
+                'type' => 'sale',
+                'icon' => 'shopping-cart',
+                'color' => 'green',
+                'title' => 'Pesanan Baru Masuk',
+                'message' => ($order->user->name ?? 'Pembeli') . ' membuat pesanan. Total Rp ' . number_format($order->total, 0, ',', '.') . '.',
+                'time' => $order->created_at->diffForHumans(),
+                'timestamp' => $order->created_at->timestamp,
+                'read' => false,
+            ]);
+        }
+
+        // Sort by timestamp (most recent first)
+        $notifications = $notifications->sortByDesc('timestamp');
+
+        if (session('admin_notifications_read')) {
+            $notifications = $notifications->map(fn($n) => array_merge($n, ['read' => true]));
+        }
+
+        return view('admin.notifications', compact('notifications', 'pendingSellers', 'pendingOrders'));
     }
 }

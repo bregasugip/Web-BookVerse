@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Cart;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Payment;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -57,7 +58,7 @@ class CheckoutController extends Controller
             $order = Order::create([
                 'user_id' => Auth::id(),
                 'order_number' => 'ORD-' . strtoupper(Str::random(10)),
-                'status' => 'pending',
+                'status' => 'paid',
                 'subtotal' => $subtotal,
                 'shipping_cost' => $shippingCost,
                 'total' => $total,
@@ -66,6 +67,15 @@ class CheckoutController extends Controller
                 'shipping_address' => $request->shipping_address,
                 'shipping_city' => $request->shipping_city,
                 'shipping_postal_code' => $request->shipping_postal_code,
+            ]);
+
+            Payment::create([
+                'order_id' => $order->id,
+                'payment_method' => 'dummy_auto',
+                'amount' => $total,
+                'status' => 'verified',
+                'verified_at' => now(),
+                'notes' => 'Pembayaran otomatis berhasil (Sistem Dummy)',
             ]);
 
             foreach ($cartItems as $item) {
@@ -86,7 +96,7 @@ class CheckoutController extends Controller
             $cart->items()->delete();
 
             DB::commit();
-            return redirect()->route('buyer.dashboard')->with('success', 'Pesanan berhasil dibuat! Silakan lakukan pembayaran.');
+            return redirect()->route('buyer.dashboard')->with('success', 'Pesanan berhasil dibuat dan pembayaran otomatis berhasil!');
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->with('error', 'Terjadi kesalahan saat memproses pesanan.');
