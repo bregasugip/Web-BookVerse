@@ -39,6 +39,26 @@ class BuyerController extends Controller
         return view('buyer.wishlist', compact('dummyWishlist'));
     }
 
+    public function reviews()
+    {
+        // Data dummy ulasan
+        $dummyReviews = collect([
+            ['id' => 1, 'book' => 'The Pragmatic Programmer', 'rating' => 5, 'comment' => 'Buku yang sangat bagus untuk programmer pemula maupun berpengalaman.', 'date' => '15 Jun 2026'],
+            ['id' => 2, 'book' => 'Clean Code', 'rating' => 4, 'comment' => 'Materi sangat berbobot, tapi bahasanya agak kaku di beberapa bab.', 'date' => '10 Jun 2026'],
+        ]);
+        return view('buyer.reviews', compact('dummyReviews'));
+    }
+
+    public function addresses()
+    {
+        // Data dummy alamat
+        $dummyAddresses = collect([
+            ['id' => 1, 'label' => 'Rumah', 'name' => 'Haidar Parras', 'phone' => '081234567890', 'address' => 'Jl. Kebon Jeruk No. 12, RT 01/RW 02, Jakarta Barat, 11530', 'is_primary' => true],
+            ['id' => 2, 'label' => 'Kantor', 'name' => 'Haidar Parras', 'phone' => '081234567890', 'address' => 'Gedung Sudirman Center Lt. 15, Jl. Jend. Sudirman, Jakarta Selatan, 12190', 'is_primary' => false],
+        ]);
+        return view('buyer.addresses', compact('dummyAddresses'));
+    }
+
     public function notifications()
     {
         // Dummy notifikasi buyer

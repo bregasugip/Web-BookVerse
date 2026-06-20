@@ -88,6 +88,8 @@ Route::middleware(['auth', 'role:buyer'])->prefix('buyer')->name('buyer.')->grou
     Route::get('/dashboard', [BuyerController::class, 'dashboard'])->name('dashboard');
     Route::get('/orders', [BuyerController::class, 'orders'])->name('orders');
     Route::get('/wishlist', [BuyerController::class, 'wishlist'])->name('wishlist');
+    Route::get('/reviews', [BuyerController::class, 'reviews'])->name('reviews');
+    Route::get('/addresses', [BuyerController::class, 'addresses'])->name('addresses');
     Route::get('/notifications', [BuyerController::class, 'notifications'])->name('notifications');
     Route::get('/notifications/mark-all-read', function() {
         session(['buyer_notifications_read' => true]);
