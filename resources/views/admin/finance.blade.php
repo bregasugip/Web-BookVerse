@@ -4,34 +4,14 @@
 @section('page-subtitle', 'Informasi pendapatan, transaksi, dan riwayat keuangan platform BookVerse')
 
 @section('sidebar-links')
-<a href="/admin/dashboard" class="sidebar-link ">
-    <span class="text-lg"><x-lucide-pie-chart class="w-5 h-5 inline-block text-current" /></span>
-    <span x-show="sidebarOpen" x-transition>Dashboard</span>
-</a>
-<a href="/admin/users" class="sidebar-link ">
-    <span class="text-lg"><x-lucide-users class="w-5 h-5 inline-block text-current" /></span>
-    <span x-show="sidebarOpen" x-transition>Kelola User</span>
-</a>
-<a href="/admin/books" class="sidebar-link ">
-    <span class="text-lg"><x-lucide-book-open class="w-5 h-5 inline-block text-current" /></span>
-    <span x-show="sidebarOpen" x-transition>Kelola Buku</span>
-</a>
-<a href="/admin/categories" class="sidebar-link ">
-    <span class="text-lg"><x-lucide-tags class="w-5 h-5 inline-block text-current" /></span>
-    <span x-show="sidebarOpen" x-transition>Kelola Kategori</span>
-</a>
-<a href="/admin/orders" class="sidebar-link ">
-    <span class="text-lg"><x-lucide-shopping-cart class="w-5 h-5 inline-block text-current" /></span>
-    <span x-show="sidebarOpen" x-transition>Semua Pesanan</span>
-</a>
-<a href="/admin/finance" class="sidebar-link active">
-    <span class="text-lg"><x-lucide-circle-dollar-sign class="w-5 h-5 inline-block text-current" /></span>
-    <span x-show="sidebarOpen" x-transition>Laporan Keuangan</span>
-</a>
-<a href="/admin/settings" class="sidebar-link ">
-    <span class="text-lg"><x-lucide-settings class="w-5 h-5 inline-block text-current" /></span>
-    <span x-show="sidebarOpen" x-transition>Pengaturan</span>
-</a>
+<a href="/admin/dashboard" class="sidebar-link"><span><x-lucide-pie-chart class="w-5 h-5 inline-block" /></span><span x-show="sidebarOpen" x-transition>Dashboard</span></a>
+<a href="/admin/users" class="sidebar-link"><span><x-lucide-users class="w-5 h-5 inline-block" /></span><span x-show="sidebarOpen" x-transition>Kelola User</span></a>
+<a href="/admin/sellers" class="sidebar-link"><span><x-lucide-store class="w-5 h-5 inline-block" /></span><span x-show="sidebarOpen" x-transition>Verifikasi Seller</span></a>
+<a href="/admin/books" class="sidebar-link"><span><x-lucide-book-open class="w-5 h-5 inline-block" /></span><span x-show="sidebarOpen" x-transition>Kelola Buku</span></a>
+<a href="/admin/categories" class="sidebar-link"><span><x-lucide-tags class="w-5 h-5 inline-block" /></span><span x-show="sidebarOpen" x-transition>Kelola Kategori</span></a>
+<a href="/admin/orders" class="sidebar-link"><span><x-lucide-shopping-cart class="w-5 h-5 inline-block" /></span><span x-show="sidebarOpen" x-transition>Semua Pesanan</span></a>
+<a href="/admin/finance" class="sidebar-link active"><span><x-lucide-circle-dollar-sign class="w-5 h-5 inline-block" /></span><span x-show="sidebarOpen" x-transition>Laporan Keuangan</span></a>
+<a href="/admin/settings" class="sidebar-link"><span><x-lucide-settings class="w-5 h-5 inline-block" /></span><span x-show="sidebarOpen" x-transition>Pengaturan</span></a>
 @endsection
 
 @section('content')

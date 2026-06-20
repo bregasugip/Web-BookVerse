@@ -165,9 +165,17 @@
                         </td>
                         <td class="px-5 py-4">
                             <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <button class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-900/20 text-blue-500 flex items-center justify-center hover:bg-blue-100 transition-colors" title="Lihat">
+                                <a href="{{ route('seller.orders.show', $item->order->id ?? $item->order_id) }}" class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-900/20 text-blue-500 flex items-center justify-center hover:bg-blue-100 transition-colors" title="Lihat">
                                     <x-lucide-eye class="w-3.5 h-3.5" />
-                                </button>
+                                </a>
+                                @if(in_array($status, ['paid', 'processing']))
+                                <form action="{{ route('seller.orders.ship', $item->order->id ?? $item->order_id) }}" method="POST" onsubmit="return confirm('Tandai pesanan ini sebagai dikirim?')">
+                                    @csrf @method('PATCH')
+                                    <button type="submit" class="w-7 h-7 rounded-lg bg-green-50 dark:bg-green-900/20 text-green-500 flex items-center justify-center hover:bg-green-100 transition-colors" title="Kirim Pesanan">
+                                        <x-lucide-truck class="w-3.5 h-3.5" />
+                                    </button>
+                                </form>
+                                @endif
                             </div>
                         </td>
                     </tr>

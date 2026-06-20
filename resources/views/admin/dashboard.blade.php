@@ -4,38 +4,15 @@
 @section('page-subtitle', 'Selamat datang kembali, Super Admin')
 
 @section('sidebar-links')
-<a href="/admin/dashboard" class="sidebar-link active">
-    <span class="text-lg"><x-lucide-pie-chart class="w-5 h-5 inline-block text-current" /></span>
-    <span x-show="sidebarOpen" x-transition>Dashboard</span>
-</a>
-<a href="/admin/users" class="sidebar-link ">
-    <span class="text-lg"><x-lucide-users class="w-5 h-5 inline-block text-current" /></span>
-    <span x-show="sidebarOpen" x-transition>Kelola User</span>
-</a>
-<a href="/admin/books" class="sidebar-link ">
-    <span class="text-lg"><x-lucide-book-open class="w-5 h-5 inline-block text-current" /></span>
-    <span x-show="sidebarOpen" x-transition>Kelola Buku</span>
-</a>
-<a href="/admin/categories" class="sidebar-link ">
-    <span class="text-lg"><x-lucide-tags class="w-5 h-5 inline-block text-current" /></span>
-    <span x-show="sidebarOpen" x-transition>Kelola Kategori</span>
-</a>
-<a href="/admin/orders" class="sidebar-link ">
-    <span class="text-lg"><x-lucide-shopping-cart class="w-5 h-5 inline-block text-current" /></span>
-    <span x-show="sidebarOpen" x-transition>Semua Pesanan</span>
-</a>
-<a href="/admin/finance" class="sidebar-link ">
-    <span class="text-lg"><x-lucide-circle-dollar-sign class="w-5 h-5 inline-block text-current" /></span>
-    <span x-show="sidebarOpen" x-transition>Laporan Keuangan</span>
-</a>
-<a href="/admin/notifications" class="sidebar-link ">
-    <span class="text-lg"><x-lucide-bell class="w-5 h-5 inline-block text-current" /></span>
-    <span x-show="sidebarOpen" x-transition>Notifikasi</span>
-</a>
-<a href="/admin/settings" class="sidebar-link ">
-    <span class="text-lg"><x-lucide-settings class="w-5 h-5 inline-block text-current" /></span>
-    <span x-show="sidebarOpen" x-transition>Pengaturan</span>
-</a>
+<a href="/admin/dashboard" class="sidebar-link active"><span><x-lucide-pie-chart class="w-5 h-5 inline-block" /></span><span x-show="sidebarOpen" x-transition>Dashboard</span></a>
+<a href="/admin/users" class="sidebar-link"><span><x-lucide-users class="w-5 h-5 inline-block" /></span><span x-show="sidebarOpen" x-transition>Kelola User</span></a>
+<a href="/admin/sellers" class="sidebar-link"><span><x-lucide-store class="w-5 h-5 inline-block" /></span><span x-show="sidebarOpen" x-transition>Verifikasi Seller</span></a>
+<a href="/admin/books" class="sidebar-link"><span><x-lucide-book-open class="w-5 h-5 inline-block" /></span><span x-show="sidebarOpen" x-transition>Kelola Buku</span></a>
+<a href="/admin/categories" class="sidebar-link"><span><x-lucide-tags class="w-5 h-5 inline-block" /></span><span x-show="sidebarOpen" x-transition>Kelola Kategori</span></a>
+<a href="/admin/orders" class="sidebar-link"><span><x-lucide-shopping-cart class="w-5 h-5 inline-block" /></span><span x-show="sidebarOpen" x-transition>Semua Pesanan</span></a>
+<a href="/admin/finance" class="sidebar-link"><span><x-lucide-circle-dollar-sign class="w-5 h-5 inline-block" /></span><span x-show="sidebarOpen" x-transition>Laporan Keuangan</span></a>
+<a href="/admin/notifications" class="sidebar-link"><span><x-lucide-bell class="w-5 h-5 inline-block" /></span><span x-show="sidebarOpen" x-transition>Notifikasi</span></a>
+<a href="/admin/settings" class="sidebar-link"><span><x-lucide-settings class="w-5 h-5 inline-block" /></span><span x-show="sidebarOpen" x-transition>Pengaturan</span></a>
 @endsection
 
 @section('content')
@@ -44,34 +21,34 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
     <div class="stats-card border-red-400 dark:border-red-500">
         <div class="flex items-start justify-between mb-4">
-            <div class="bg-red-50 dark:bg-red-900/20 w-12 h-12 rounded-2xl flex items-center justify-center text-2xl"><x-lucide-circle-dollar-sign class="w-5 h-5 inline-block text-current" /></div>
-            <span class="text-xs font-semibold px-2 py-1 rounded-full bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400">+12.5% ↑</span>
+            <div class="bg-red-50 dark:bg-red-900/20 w-12 h-12 rounded-2xl flex items-center justify-center"><x-lucide-circle-dollar-sign class="w-5 h-5 text-red-500" /></div>
+            <span class="text-xs font-semibold px-2 py-1 rounded-full bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400">Revenue</span>
         </div>
-        <p class="text-2xl font-black text-gray-900 dark:text-white mb-1">Rp 145.2M</p>
+        <p class="text-2xl font-black text-gray-900 dark:text-white mb-1">Rp {{ number_format($totalRevenue / 1000000, 1) }}M</p>
         <p class="text-gray-500 dark:text-slate-400 text-sm">Total Revenue</p>
     </div>
     <div class="stats-card border-blue-400 dark:border-blue-500">
         <div class="flex items-start justify-between mb-4">
-            <div class="bg-blue-50 dark:bg-blue-900/20 w-12 h-12 rounded-2xl flex items-center justify-center text-2xl"><x-lucide-shopping-cart class="w-5 h-5 inline-block text-current" /></div>
-            <span class="text-xs font-semibold px-2 py-1 rounded-full bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400">+8.2% ↑</span>
+            <div class="bg-blue-50 dark:bg-blue-900/20 w-12 h-12 rounded-2xl flex items-center justify-center"><x-lucide-shopping-cart class="w-5 h-5 text-blue-500" /></div>
+            <span class="text-xs font-semibold px-2 py-1 rounded-full bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">Pesanan</span>
         </div>
-        <p class="text-2xl font-black text-gray-900 dark:text-white mb-1">8,432</p>
+        <p class="text-2xl font-black text-gray-900 dark:text-white mb-1">{{ number_format($totalOrders) }}</p>
         <p class="text-gray-500 dark:text-slate-400 text-sm">Total Pesanan</p>
     </div>
     <div class="stats-card border-green-400 dark:border-green-500">
         <div class="flex items-start justify-between mb-4">
-            <div class="bg-green-50 dark:bg-green-900/20 w-12 h-12 rounded-2xl flex items-center justify-center text-2xl"><x-lucide-users class="w-5 h-5 inline-block text-current" /></div>
-            <span class="text-xs font-semibold px-2 py-1 rounded-full bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400">+24.3% ↑</span>
+            <div class="bg-green-50 dark:bg-green-900/20 w-12 h-12 rounded-2xl flex items-center justify-center"><x-lucide-users class="w-5 h-5 text-green-500" /></div>
+            <span class="text-xs font-semibold px-2 py-1 rounded-full bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400">Pengguna</span>
         </div>
-        <p class="text-2xl font-black text-gray-900 dark:text-white mb-1">52,847</p>
+        <p class="text-2xl font-black text-gray-900 dark:text-white mb-1">{{ number_format($totalUsers + $totalSellers) }}</p>
         <p class="text-gray-500 dark:text-slate-400 text-sm">Total User</p>
     </div>
     <div class="stats-card border-purple-400 dark:border-purple-500">
         <div class="flex items-start justify-between mb-4">
-            <div class="bg-purple-50 dark:bg-purple-900/20 w-12 h-12 rounded-2xl flex items-center justify-center text-2xl"><x-lucide-book-open class="w-5 h-5 inline-block text-current" /></div>
-            <span class="text-xs font-semibold px-2 py-1 rounded-full bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400">+3.1% ↑</span>
+            <div class="bg-purple-50 dark:bg-purple-900/20 w-12 h-12 rounded-2xl flex items-center justify-center"><x-lucide-book-open class="w-5 h-5 text-purple-500" /></div>
+            <span class="text-xs font-semibold px-2 py-1 rounded-full bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400">Buku</span>
         </div>
-        <p class="text-2xl font-black text-gray-900 dark:text-white mb-1">1,284</p>
+        <p class="text-2xl font-black text-gray-900 dark:text-white mb-1">{{ number_format($totalBooks) }}</p>
         <p class="text-gray-500 dark:text-slate-400 text-sm">Total Buku</p>
     </div>
 </div>
@@ -130,24 +107,24 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-50 dark:divide-slate-700">
-                    @foreach([
-                        ['#BV-2024-001', 'Rizky P.', 'Rp 181.000', 'delivered'],
-                        ['#BV-2024-002', 'Sarah A.', 'Rp 95.000', 'shipped'],
-                        ['#BV-2024-003', 'Budi S.', 'Rp 302.000', 'processing'],
-                        ['#BV-2024-004', 'Dewi R.', 'Rp 65.000', 'pending'],
-                        ['#BV-2024-005', 'Ahmad F.', 'Rp 218.000', 'cancelled'],
-                    ] as $order)
+                    @forelse($recentOrders as $order)
+                    @php
+                        $sc = ['pending'=>'bg-yellow-100 text-yellow-700','paid'=>'bg-blue-100 text-blue-700','processing'=>'bg-orange-100 text-orange-700','shipped'=>'bg-purple-100 text-purple-700','delivered'=>'bg-green-100 text-green-700','cancelled'=>'bg-red-100 text-red-700'];
+                        $sl = ['pending'=>'Menunggu','paid'=>'Dibayar','processing'=>'Diproses','shipped'=>'Dikirim','delivered'=>'Selesai','cancelled'=>'Batal'];
+                    @endphp
                     <tr class="hover:bg-gray-50 dark:hover:bg-slate-700/30 transition-colors">
-                        <td class="px-4 py-3 text-xs font-mono text-blue-600 dark:text-blue-400">{{ $order[0] }}</td>
-                        <td class="px-4 py-3 text-xs text-gray-700 dark:text-gray-300">{{ $order[1] }}</td>
-                        <td class="px-4 py-3 text-xs font-semibold text-gray-900 dark:text-white">{{ $order[2] }}</td>
+                        <td class="px-4 py-3 text-xs font-mono text-blue-600 dark:text-blue-400">{{ $order->order_number }}</td>
+                        <td class="px-4 py-3 text-xs text-gray-700 dark:text-gray-300">{{ $order->user?->name ?? '-' }}</td>
+                        <td class="px-4 py-3 text-xs font-semibold text-gray-900 dark:text-white">Rp {{ number_format($order->total, 0, ',', '.') }}</td>
                         <td class="px-4 py-3">
-                            <span class="text-xs font-semibold px-2 py-1 rounded-full status-{{ $order[3] }}">
-                                {{ ucfirst($order[3]) }}
+                            <span class="text-xs font-semibold px-2 py-1 rounded-full {{ $sc[$order->status] ?? 'bg-gray-100 text-gray-600' }}">
+                                {{ $sl[$order->status] ?? ucfirst($order->status) }}
                             </span>
                         </td>
                     </tr>
-                    @endforeach
+                    @empty
+                    <tr><td colspan="4" class="px-4 py-6 text-center text-sm text-gray-400">Belum ada pesanan</td></tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>

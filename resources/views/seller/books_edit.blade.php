@@ -47,7 +47,7 @@
             </a>
         </div>
 
-        <form action="{{ route('seller.books.update', $book->id) }}" method="POST" class="space-y-5">
+        <form action="{{ route('seller.books.update', $book->id) }}" method="POST" enctype="multipart/form-data" class="space-y-5">
             @csrf
             @method('put')
             
@@ -150,6 +150,31 @@
                 @error('description')
                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                 @enderror
+            </div>
+
+            {{-- Image Upload --}}
+            <div>
+                <label class="block text-xs font-semibold text-gray-500 dark:text-slate-400 mb-1.5">Foto Cover Buku</label>
+                <div class="border-2 border-dashed border-gray-200 dark:border-slate-600 rounded-xl p-6 text-center hover:border-red-400 transition-colors"
+                     x-data="{ preview: '{{ $book->image ? asset('storage/' . $book->image) : '' }}' }"
+                     @dragover.prevent
+                     @drop.prevent="const f=event.dataTransfer.files[0]; if(f){const r=new FileReader();r.onload=e=>preview=e.target.result;r.readAsDataURL(f); $refs.imgInput.files=event.dataTransfer.files;}">
+                    <input type="file" name="image" accept="image/*" class="hidden" id="imageInputEdit" x-ref="imgInput"
+                           @change="const f=$event.target.files[0]; if(f){const r=new FileReader();r.onload=e=>preview=e.target.result;r.readAsDataURL(f);}">
+                    <div x-show="!preview">
+                        <x-lucide-image class="w-10 h-10 mx-auto text-gray-300 mb-2" />
+                        <p class="text-sm text-gray-500">Drag & drop atau <label for="imageInputEdit" class="text-red-500 cursor-pointer hover:text-red-600 font-semibold">pilih file</label></p>
+                        <p class="text-xs text-gray-400 mt-1">JPG, PNG, WebP — Maks. 2MB · Kosongkan jika tidak ingin mengubah gambar</p>
+                    </div>
+                    <div x-show="preview" class="flex flex-col items-center gap-3">
+                        <img :src="preview" class="h-32 object-contain rounded-lg shadow-md">
+                        <div class="flex gap-3">
+                            <label for="imageInputEdit" class="text-xs text-blue-500 hover:text-blue-600 font-semibold cursor-pointer">Ganti gambar</label>
+                            <button type="button" @click="preview=null; $refs.imgInput.value=''" class="text-xs text-red-500 hover:text-red-600 font-semibold">× Hapus gambar</button>
+                        </div>
+                    </div>
+                </div>
+                @error('image')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
             </div>
 
             <div class="border-t border-gray-100 dark:border-slate-700 pt-5 flex justify-end gap-3">
