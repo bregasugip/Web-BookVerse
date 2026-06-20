@@ -51,27 +51,64 @@ class BuyerController extends Controller
 
     public function addresses()
     {
-        // Data dummy alamat
-        $dummyAddresses = collect([
-            ['id' => 1, 'label' => 'Rumah', 'name' => 'Haidar Parras', 'phone' => '081234567890', 'address' => 'Jl. Kebon Jeruk No. 12, RT 01/RW 02, Jakarta Barat, 11530', 'is_primary' => true],
-            ['id' => 2, 'label' => 'Kantor', 'name' => 'Haidar Parras', 'phone' => '081234567890', 'address' => 'Gedung Sudirman Center Lt. 15, Jl. Jend. Sudirman, Jakarta Selatan, 12190', 'is_primary' => false],
-        ]);
+        // Menyimpan data dummy di session agar bisa diedit sementara saat presentasi
+        if (!session()->has('dummy_addresses')) {
+            session(['dummy_addresses' => collect([
+                ['id' => 1, 'label' => 'Rumah', 'name' => 'Haidar Parras', 'phone' => '081234567890', 'address' => 'Jl. Kebon Jeruk No. 12, RT 01/RW 02, Jakarta Barat, 11530', 'is_primary' => true],
+                ['id' => 2, 'label' => 'Kantor', 'name' => 'Haidar Parras', 'phone' => '081234567890', 'address' => 'Gedung Sudirman Center Lt. 15, Jl. Jend. Sudirman, Jakarta Selatan, 12190', 'is_primary' => false],
+            ])]);
+        }
+        $dummyAddresses = session('dummy_addresses');
+        
         return view('buyer.addresses', compact('dummyAddresses'));
     }
 
     public function storeAddress(Request $request)
     {
+        $addresses = session('dummy_addresses', collect());
+        $newId = $addresses->max('id') + 1;
+        $isPrimary = $addresses->isEmpty() ? true : false;
+        
+        $addresses->push([
+            'id' => $newId,
+            'label' => $request->label,
+            'name' => $request->name,
+            'phone' => $request->phone,
+            'address' => $request->address,
+            'is_primary' => $isPrimary,
+        ]);
+        
+        session(['dummy_addresses' => $addresses]);
         return back()->with('success', 'Alamat baru berhasil ditambahkan.');
     }
 
     public function updateAddress(Request $request, $id)
     {
+        $addresses = session('dummy_addresses', collect());
+        $addresses = $addresses->map(function($addr) use ($request, $id) {
+            if ($addr['id'] == $id) {
+                $addr['label'] = $request->label;
+                $addr['name'] = $request->name;
+                $addr['phone'] = $request->phone;
+                $addr['address'] = $request->address;
+            }
+            return $addr;
+        });
+        session(['dummy_addresses' => $addresses]);
+        
         return back()->with('success', 'Alamat berhasil diperbarui.');
     }
 
     public function makeAddressPrimary($id)
     {
-        return back()->with('success', 'Alamat berhasil diatur sebagai utama.');
+        $addresses = session('dummy_addresses', collect());
+        $addresses = $addresses->map(function($addr) use ($id) {
+            $addr['is_primary'] = ($addr['id'] == $id);
+            return $addr;
+        });
+        session(['dummy_addresses' => $addresses]);
+        
+        return back()->with('success', 'Alamat utama berhasil diubah.');
     }
 
     public function notifications()
