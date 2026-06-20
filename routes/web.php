@@ -87,6 +87,12 @@ Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->g
 Route::middleware(['auth', 'role:buyer'])->prefix('buyer')->name('buyer.')->group(function () {
     Route::get('/dashboard', [BuyerController::class, 'dashboard'])->name('dashboard');
     Route::get('/orders', [BuyerController::class, 'orders'])->name('orders');
+    Route::get('/wishlist', [BuyerController::class, 'wishlist'])->name('wishlist');
+    Route::get('/notifications', [BuyerController::class, 'notifications'])->name('notifications');
+    Route::get('/notifications/mark-all-read', function() {
+        session(['buyer_notifications_read' => true]);
+        return redirect('/buyer/notifications')->with('success', 'Semua notifikasi telah ditandai sebagai dibaca.');
+    })->name('notifications.mark-all-read');
 });
 
 require __DIR__.'/auth.php';
