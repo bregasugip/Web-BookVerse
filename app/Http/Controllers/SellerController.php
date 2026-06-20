@@ -271,6 +271,13 @@ class SellerController extends Controller
                 ['type' => 'sale',    'icon' => 'shopping-bag',    'color' => 'green',  'title' => 'Buku Anda Terjual!',              'message' => 'Maya Sari memesan 2 buku "Sapiens". Total Rp 230.000.',                        'time' => '4 hari yang lalu',   'read' => true],
                 ['type' => 'warning', 'icon' => 'x-circle',        'color' => 'red',    'title' => 'Pesanan Dibatalkan',              'message' => 'Pesanan #BV-2026-009 dari Fajar Nugroho telah dibatalkan oleh pembeli.',        'time' => '5 hari yang lalu',   'read' => true],
             ]);
+
+            if (session('seller_notifications_read')) {
+                $dummyNotifications = $dummyNotifications->map(function($notif) {
+                    $notif['read'] = true;
+                    return $notif;
+                });
+            }
         }
 
         return view('seller.notifications', compact('notifications', 'dummyNotifications'));

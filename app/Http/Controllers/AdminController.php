@@ -67,6 +67,14 @@ class AdminController extends Controller
             ['type' => 'warning', 'icon' => 'shield-alert',   'color' => 'red',    'title' => 'Upaya Login Mencurigakan',         'message' => 'Percobaan login gagal dari IP 192.168.1.50.',                             'time' => '1 hari yang lalu',   'read' => true],
             ['type' => 'info',    'icon' => 'settings',       'color' => 'slate',  'title' => 'Sistem Berjalan Normal',           'message' => 'Semua layanan platform beroperasi dengan baik.',                          'time' => '2 hari yang lalu',   'read' => true],
         ]);
+
+        if (session('admin_notifications_read')) {
+            $dummyNotifications = $dummyNotifications->map(function($notif) {
+                $notif['read'] = true;
+                return $notif;
+            });
+        }
+
         return view('admin.notifications', compact('dummyNotifications'));
     }
 }

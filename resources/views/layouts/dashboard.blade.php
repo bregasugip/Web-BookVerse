@@ -73,10 +73,25 @@
                 </button>
 
                 <!-- Notifications -->
+                @php
+                    $unreadCount = 0;
+                    $isUnread = true;
+                    if(auth()->check()) {
+                        if(auth()->user()->role === 'seller') {
+                            $isUnread = !session('seller_notifications_read');
+                            $unreadCount = $isUnread ? 3 : 0;
+                        } elseif(auth()->user()->role === 'admin') {
+                            $isUnread = !session('admin_notifications_read');
+                            $unreadCount = $isUnread ? 2 : 0;
+                        }
+                    }
+                @endphp
                 <div x-data="{ open: false }" class="relative">
                     <button @click="open = !open" class="p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors relative">
                         <x-lucide-bell class="w-5 h-5" />
-                        <span class="cart-badge">3</span>
+                        @if($unreadCount > 0)
+                        <span class="cart-badge">{{ $unreadCount }}</span>
+                        @endif
                     </button>
 
                     {{-- Notifications Dropdown --}}
@@ -96,7 +111,8 @@
                         <div class="max-h-64 overflow-y-auto divide-y divide-gray-100 dark:divide-slate-700">
                             @if(auth()->check() && auth()->user()->role === 'admin')
                                 <!-- Admin Notifications -->
-                                <a href="/admin/users" class="flex gap-3 p-3 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
+                                <a href="/admin/users" class="flex gap-3 p-3 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors relative">
+                                    @if($isUnread)<div class="absolute top-3 right-3 w-2 h-2 bg-red-500 rounded-full"></div>@endif
                                     <div class="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-500 flex items-center justify-center flex-shrink-0">
                                         <x-lucide-user-plus class="w-4 h-4" />
                                     </div>
@@ -106,7 +122,8 @@
                                         <p class="text-[10px] text-gray-400 mt-1">10 menit yang lalu</p>
                                     </div>
                                 </a>
-                                <a href="/admin/orders" class="flex gap-3 p-3 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
+                                <a href="/admin/orders" class="flex gap-3 p-3 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors relative">
+                                    @if($isUnread)<div class="absolute top-3 right-3 w-2 h-2 bg-red-500 rounded-full"></div>@endif
                                     <div class="w-8 h-8 rounded-full bg-green-50 dark:bg-green-900/30 text-green-500 flex items-center justify-center flex-shrink-0">
                                         <x-lucide-shopping-cart class="w-4 h-4" />
                                     </div>
@@ -116,7 +133,7 @@
                                         <p class="text-[10px] text-gray-400 mt-1">2 jam yang lalu</p>
                                     </div>
                                 </a>
-                                <a href="/admin/settings" class="flex gap-3 p-3 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
+                                <a href="/admin/settings" class="flex gap-3 p-3 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors relative">
                                     <div class="w-8 h-8 rounded-full bg-red-50 dark:bg-red-900/30 text-red-500 flex items-center justify-center flex-shrink-0">
                                         <x-lucide-shield-alert class="w-4 h-4" />
                                     </div>
@@ -129,7 +146,7 @@
                             @elseif(auth()->check() && auth()->user()->role === 'seller')
                                 <!-- Seller Notifications (sinkron dengan halaman notifikasi) -->
                                 <a href="/seller/orders" class="flex gap-3 p-3 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors relative">
-                                    <div class="absolute top-3 right-3 w-2 h-2 bg-red-500 rounded-full"></div>
+                                    @if($isUnread)<div class="absolute top-3 right-3 w-2 h-2 bg-red-500 rounded-full"></div>@endif
                                     <div class="w-8 h-8 rounded-full bg-green-50 dark:bg-green-900/30 text-green-500 flex items-center justify-center flex-shrink-0">
                                         <x-lucide-shopping-bag class="w-4 h-4" />
                                     </div>
@@ -140,7 +157,7 @@
                                     </div>
                                 </a>
                                 <a href="/seller/books" class="flex gap-3 p-3 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors relative">
-                                    <div class="absolute top-3 right-3 w-2 h-2 bg-red-500 rounded-full"></div>
+                                    @if($isUnread)<div class="absolute top-3 right-3 w-2 h-2 bg-red-500 rounded-full"></div>@endif
                                     <div class="w-8 h-8 rounded-full bg-yellow-50 dark:bg-yellow-900/30 text-yellow-500 flex items-center justify-center flex-shrink-0">
                                         <x-lucide-alert-triangle class="w-4 h-4" />
                                     </div>
@@ -151,7 +168,7 @@
                                     </div>
                                 </a>
                                 <a href="/seller/reviews" class="flex gap-3 p-3 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors relative">
-                                    <div class="absolute top-3 right-3 w-2 h-2 bg-red-500 rounded-full"></div>
+                                    @if($isUnread)<div class="absolute top-3 right-3 w-2 h-2 bg-red-500 rounded-full"></div>@endif
                                     <div class="w-8 h-8 rounded-full bg-amber-50 dark:bg-amber-900/30 text-amber-500 flex items-center justify-center flex-shrink-0">
                                         <x-lucide-star class="w-4 h-4" />
                                     </div>
@@ -161,6 +178,7 @@
                                         <p class="text-[10px] text-gray-400 mt-1">5 jam yang lalu</p>
                                     </div>
                                 </a>
+
                             @else
                                 <!-- Buyer Notifications -->
                                 <a href="/buyer/orders" class="flex gap-3 p-3 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">

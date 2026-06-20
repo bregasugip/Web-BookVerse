@@ -57,7 +57,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/settings', [AdminController::class, 'settingsUpdate'])->name('settings.update');
     Route::get('/notifications', [AdminController::class, 'notifications'])->name('notifications');
     Route::get('/notifications/mark-all-read', function() {
-        // Tandai semua notifikasi admin sebagai dibaca
+        session(['admin_notifications_read' => true]);
         return redirect('/admin/notifications')->with('success', 'Semua notifikasi telah ditandai sebagai dibaca.');
     })->name('notifications.mark-all-read');
 });
@@ -78,7 +78,7 @@ Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->g
     Route::post('/profile', [SellerController::class, 'profileUpdate'])->name('profile.update');
     Route::get('/notifications', [SellerController::class, 'notifications'])->name('notifications');
     Route::get('/notifications/mark-all-read', function() {
-        // Tandai semua notifikasi seller sebagai dibaca
+        session(['seller_notifications_read' => true]);
         return redirect('/seller/notifications')->with('success', 'Semua notifikasi telah ditandai sebagai dibaca.');
     })->name('notifications.mark-all-read');
 });
