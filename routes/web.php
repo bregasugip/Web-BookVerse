@@ -90,6 +90,9 @@ Route::middleware(['auth', 'role:buyer'])->prefix('buyer')->name('buyer.')->grou
     Route::get('/wishlist', [BuyerController::class, 'wishlist'])->name('wishlist');
     Route::get('/reviews', [BuyerController::class, 'reviews'])->name('reviews');
     Route::get('/addresses', [BuyerController::class, 'addresses'])->name('addresses');
+    Route::post('/addresses', [BuyerController::class, 'storeAddress'])->name('addresses.store');
+    Route::put('/addresses/{id}', [BuyerController::class, 'updateAddress'])->name('addresses.update');
+    Route::post('/addresses/{id}/primary', [BuyerController::class, 'makeAddressPrimary'])->name('addresses.primary');
     Route::get('/notifications', [BuyerController::class, 'notifications'])->name('notifications');
     Route::get('/notifications/mark-all-read', function() {
         session(['buyer_notifications_read' => true]);

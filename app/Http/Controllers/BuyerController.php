@@ -59,6 +59,21 @@ class BuyerController extends Controller
         return view('buyer.addresses', compact('dummyAddresses'));
     }
 
+    public function storeAddress(Request $request)
+    {
+        return back()->with('success', 'Alamat baru berhasil ditambahkan.');
+    }
+
+    public function updateAddress(Request $request, $id)
+    {
+        return back()->with('success', 'Alamat berhasil diperbarui.');
+    }
+
+    public function makeAddressPrimary($id)
+    {
+        return back()->with('success', 'Alamat berhasil diatur sebagai utama.');
+    }
+
     public function notifications()
     {
         // Dummy notifikasi buyer
