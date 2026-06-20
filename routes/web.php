@@ -60,6 +60,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->group(function () {
     Route::get('/dashboard', [SellerController::class, 'dashboard'])->name('dashboard');
     Route::get('/books', [SellerController::class, 'books'])->name('books');
+    Route::get('/orders', [SellerController::class, 'orders'])->name('orders');
+    Route::get('/revenue', [SellerController::class, 'revenue'])->name('revenue');
+    Route::get('/reviews', [SellerController::class, 'reviews'])->name('reviews');
+    Route::get('/profile', [SellerController::class, 'profile'])->name('profile');
+    Route::post('/profile', [SellerController::class, 'profileUpdate'])->name('profile.update');
+    Route::get('/notifications', [SellerController::class, 'notifications'])->name('notifications');
 });
 
 // Rute khusus Buyer
