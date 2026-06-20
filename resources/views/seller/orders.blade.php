@@ -36,20 +36,25 @@
 
 @section('content')
 
+@php
+    $usesDummy   = $orders->isEmpty() && $dummyOrders;
+    $totalOrders = $usesDummy ? $dummyOrders->count() : $orders->total();
+    $pending     = $usesDummy ? $dummyOrders->where('status','pending')->count()     : $orders->where('order.status','pending')->count();
+    $processing  = $usesDummy ? $dummyOrders->where('status','processing')->count()  : $orders->where('order.status','processing')->count();
+    $delivered   = $usesDummy ? $dummyOrders->where('status','delivered')->count()   : $orders->where('order.status','delivered')->count();
+@endphp
+
 {{-- Stats Row --}}
 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-    @php
-        $stats = [
-            ['lucide-shopping-cart', $orders->total() ?? 0, 'Total Pesanan Toko', 'border-blue-300 text-blue-500'],
-            ['lucide-clock', $orders->where('order.status', 'pending')->count(), 'Pemesanan Pending', 'border-yellow-300 text-yellow-500'],
-            ['lucide-package', $orders->where('order.status', 'processing')->count(), 'Sedang Diproses', 'border-orange-300 text-orange-500'],
-            ['lucide-check-circle', $orders->where('order.status', 'delivered')->count(), 'Telah Diterima', 'border-green-300 text-green-500']
-        ];
-    @endphp
-    @foreach($stats as $s)
-    <div class="bg-white dark:bg-slate-800 rounded-xl p-4 border-l-4 {{ explode(' ', $s[3])[0] }} shadow-sm flex items-center gap-3">
-        <span class="text-2xl {{ explode(' ', $s[3])[1] ?? '' }}">
-            <x-dynamic-component :component="$s[0]" class="w-5 h-5 inline-block text-current" />
+    @foreach([
+        ['lucide-shopping-cart', $totalOrders, 'Total Pesanan',    'border-blue-300   text-blue-500'],
+        ['lucide-clock',         $pending,     'Menunggu Konfirm', 'border-yellow-300 text-yellow-500'],
+        ['lucide-package',       $processing,  'Sedang Diproses',  'border-orange-300 text-orange-500'],
+        ['lucide-check-circle',  $delivered,   'Telah Selesai',    'border-green-300  text-green-500'],
+    ] as $s)
+    <div class="bg-white dark:bg-slate-800 rounded-xl p-4 border-l-4 {{ explode(' ',$s[3])[0] }} shadow-sm flex items-center gap-3">
+        <span class="{{ explode(' ',$s[3])[1] }}">
+            <x-dynamic-component :component="$s[0]" class="w-6 h-6" />
         </span>
         <div>
             <p class="text-xl font-black text-gray-900 dark:text-white">{{ $s[1] }}</p>
@@ -89,56 +94,98 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-50 dark:divide-slate-700">
-                @forelse($orders as $item)
-                <tr class="hover:bg-gray-50 dark:hover:bg-slate-700/30 transition-colors group">
-                    <td class="px-5 py-4 font-mono text-xs font-bold text-blue-600 dark:text-blue-400">#BV-ORD-{{ $item->order->id ?? $item->order_id }}</td>
-                    <td class="px-5 py-4">
-                        <p class="text-sm font-semibold text-gray-900 dark:text-white">{{ $item->order->user->name ?? 'Pembeli' }}</p>
-                    </td>
-                    <td class="px-5 py-4">
-                        <p class="text-sm text-gray-600 dark:text-slate-400 font-medium">{{ $item->book->title ?? 'Buku' }}</p>
-                    </td>
-                    <td class="px-5 py-4 text-sm text-gray-900 dark:text-white font-semibold">{{ $item->quantity }}</td>
-                    <td class="px-5 py-4 text-sm font-bold text-red-500">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
-                    <td class="px-5 py-4 text-xs text-gray-600 dark:text-gray-400">{{ $item->created_at->format('d M Y') }}</td>
-                    <td class="px-5 py-4">
-                        @php
-                            $status = $item->order->status ?? 'pending';
-                        @endphp
-                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full
-                            @if($status === 'delivered') bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400
-                            @elseif($status === 'pending') bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400
-                            @elseif($status === 'processing') bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400
-                            @elseif($status === 'shipped') bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400
-                            @else bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 @endif">
-                            @if($status === 'delivered') Selesai
-                            @elseif($status === 'pending') Menunggu Bayar
-                            @elseif($status === 'processing') Diproses
-                            @elseif($status === 'shipped') Dikirim
-                            @else Dibatalkan @endif
-                        </span>
-                    </td>
-                    <td class="px-5 py-4">
-                        <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <button class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-900/20 text-blue-500 flex items-center justify-center hover:bg-blue-100 transition-colors" title="Lihat">
-                                <x-lucide-eye class="w-3.5 h-3.5" />
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-                @empty
-                <tr>
-                    <td colspan="8" class="text-center py-8 text-gray-500 dark:text-slate-400">
-                        <x-lucide-shopping-cart class="w-12 h-12 mx-auto mb-2 text-gray-300" />
-                        Belum ada pesanan masuk untuk toko Anda.
-                    </td>
-                </tr>
-                @endforelse
+
+                @if($usesDummy)
+                    {{-- DUMMY DATA --}}
+                    @foreach($dummyOrders as $item)
+                    @php
+                        $statusLabel = match($item['status']) {
+                            'delivered'  => ['Selesai',       'bg-green-100  dark:bg-green-900/30  text-green-700  dark:text-green-400'],
+                            'shipped'    => ['Dikirim',       'bg-blue-100   dark:bg-blue-900/30   text-blue-700   dark:text-blue-400'],
+                            'processing' => ['Diproses',      'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400'],
+                            'pending'    => ['Menunggu Bayar','bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400'],
+                            default      => ['Dibatalkan',    'bg-red-100    dark:bg-red-900/30    text-red-700    dark:text-red-400'],
+                        };
+                    @endphp
+                    <tr class="hover:bg-gray-50 dark:hover:bg-slate-700/30 transition-colors group">
+                        <td class="px-5 py-4 font-mono text-xs font-bold text-blue-600 dark:text-blue-400">#{{ $item['id'] }}</td>
+                        <td class="px-5 py-4">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
+                                    {{ strtoupper(substr($item['buyer'], 0, 1)) }}
+                                </div>
+                                <p class="text-sm font-semibold text-gray-900 dark:text-white">{{ $item['buyer'] }}</p>
+                            </div>
+                        </td>
+                        <td class="px-5 py-4">
+                            <p class="text-sm text-gray-700 dark:text-slate-300 font-medium">{{ $item['book'] }}</p>
+                        </td>
+                        <td class="px-5 py-4 text-sm text-gray-900 dark:text-white font-semibold">{{ $item['qty'] }}</td>
+                        <td class="px-5 py-4 text-sm font-bold text-green-600 dark:text-green-400">Rp {{ number_format($item['subtotal'], 0, ',', '.') }}</td>
+                        <td class="px-5 py-4 text-xs text-gray-500 dark:text-gray-400">{{ $item['date'] }}</td>
+                        <td class="px-5 py-4">
+                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full {{ $statusLabel[1] }}">{{ $statusLabel[0] }}</span>
+                        </td>
+                        <td class="px-5 py-4">
+                            <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-900/20 text-blue-500 flex items-center justify-center hover:bg-blue-100 transition-colors" title="Lihat">
+                                    <x-lucide-eye class="w-3.5 h-3.5" />
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    @endforeach
+
+                @else
+                    {{-- REAL DB DATA --}}
+                    @forelse($orders as $item)
+                    @php
+                        $status = $item->order->status ?? 'pending';
+                        $statusLabel = match($status) {
+                            'delivered'  => ['Selesai',       'bg-green-100  dark:bg-green-900/30  text-green-700  dark:text-green-400'],
+                            'shipped'    => ['Dikirim',       'bg-blue-100   dark:bg-blue-900/30   text-blue-700   dark:text-blue-400'],
+                            'processing' => ['Diproses',      'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400'],
+                            'pending'    => ['Menunggu Bayar','bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400'],
+                            default      => ['Dibatalkan',    'bg-red-100    dark:bg-red-900/30    text-red-700    dark:text-red-400'],
+                        };
+                    @endphp
+                    <tr class="hover:bg-gray-50 dark:hover:bg-slate-700/30 transition-colors group">
+                        <td class="px-5 py-4 font-mono text-xs font-bold text-blue-600 dark:text-blue-400">#BV-ORD-{{ $item->order->id ?? $item->order_id }}</td>
+                        <td class="px-5 py-4">
+                            <p class="text-sm font-semibold text-gray-900 dark:text-white">{{ $item->order->user->name ?? 'Pembeli' }}</p>
+                        </td>
+                        <td class="px-5 py-4">
+                            <p class="text-sm text-gray-600 dark:text-slate-400 font-medium">{{ $item->book->title ?? 'Buku' }}</p>
+                        </td>
+                        <td class="px-5 py-4 text-sm text-gray-900 dark:text-white font-semibold">{{ $item->quantity }}</td>
+                        <td class="px-5 py-4 text-sm font-bold text-green-600 dark:text-green-400">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
+                        <td class="px-5 py-4 text-xs text-gray-600 dark:text-gray-400">{{ $item->created_at->format('d M Y') }}</td>
+                        <td class="px-5 py-4">
+                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full {{ $statusLabel[1] }}">{{ $statusLabel[0] }}</span>
+                        </td>
+                        <td class="px-5 py-4">
+                            <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-900/20 text-blue-500 flex items-center justify-center hover:bg-blue-100 transition-colors" title="Lihat">
+                                    <x-lucide-eye class="w-3.5 h-3.5" />
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="8" class="text-center py-12 text-gray-500 dark:text-slate-400">
+                            <x-lucide-shopping-cart class="w-12 h-12 mx-auto mb-2 text-gray-300" />
+                            <p class="font-semibold">Belum ada pesanan masuk</p>
+                        </td>
+                    </tr>
+                    @endforelse
+                @endif
+
             </tbody>
         </table>
     </div>
 
-    @if($orders->hasPages())
+    @if(!$usesDummy && $orders->hasPages())
     <div class="px-5 py-4 border-t border-gray-100 dark:border-slate-700">
         {{ $orders->links() }}
     </div>
@@ -146,3 +193,4 @@
 </div>
 
 @endsection
+
