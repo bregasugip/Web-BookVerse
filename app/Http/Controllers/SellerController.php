@@ -5,11 +5,13 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 
 use App\Models\Book;
+use App\Models\Category;
 use App\Models\OrderItem;
 use App\Models\SellerProfile;
 use App\Models\Review;
 use App\Models\Notification;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class SellerController extends Controller
 {
@@ -39,7 +41,96 @@ class SellerController extends Controller
             ->latest()
             ->paginate(10);
             
-        return view('admin.books', compact('books')); // Reuse existing view or create seller.books
+        return view('seller.books', compact('books'));
+    }
+
+    public function booksCreate()
+    {
+        $categories = Category::all();
+        return view('seller.books_create', compact('categories'));
+    }
+
+    public function booksStore(Request $request)
+    {
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'author' => 'required|string|max:255',
+            'category_id' => 'required|exists:categories,id',
+            'price' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+            'isbn' => 'nullable|string|max:20|unique:books,isbn',
+            'publisher' => 'nullable|string|max:255',
+            'publication_year' => 'nullable|integer|min:1900|max:'.(now()->year + 1),
+            'pages' => 'nullable|integer|min:1',
+            'description' => 'nullable|string',
+        ]);
+
+        Book::create([
+            'seller_id' => Auth::id(),
+            'category_id' => $request->category_id,
+            'title' => $request->title,
+            'slug' => Str::slug($request->title) . '-' . uniqid(),
+            'author' => $request->author,
+            'isbn' => $request->isbn,
+            'publisher' => $request->publisher,
+            'publication_year' => $request->publication_year,
+            'pages' => $request->pages,
+            'description' => $request->description,
+            'price' => $request->price,
+            'stock' => $request->stock,
+            'is_active' => true,
+        ]);
+
+        return redirect()->route('seller.books')->with('success', 'Buku berhasil ditambahkan!');
+    }
+
+    public function booksEdit($id)
+    {
+        $book = Book::where('seller_id', Auth::id())->findOrFail($id);
+        $categories = Category::all();
+        return view('seller.books_edit', compact('book', 'categories'));
+    }
+
+    public function booksUpdate(Request $request, $id)
+    {
+        $book = Book::where('seller_id', Auth::id())->findOrFail($id);
+
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'author' => 'required|string|max:255',
+            'category_id' => 'required|exists:categories,id',
+            'price' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+            'isbn' => 'nullable|string|max:20|unique:books,isbn,'.$book->id,
+            'publisher' => 'nullable|string|max:255',
+            'publication_year' => 'nullable|integer|min:1900|max:'.(now()->year + 1),
+            'pages' => 'nullable|integer|min:1',
+            'description' => 'nullable|string',
+        ]);
+
+        $book->update([
+            'category_id' => $request->category_id,
+            'title' => $request->title,
+            'slug' => Str::slug($request->title) . '-' . $book->id,
+            'author' => $request->author,
+            'isbn' => $request->isbn,
+            'publisher' => $request->publisher,
+            'publication_year' => $request->publication_year,
+            'pages' => $request->pages,
+            'description' => $request->description,
+            'price' => $request->price,
+            'stock' => $request->stock,
+        ]);
+
+        return redirect()->route('seller.books')->with('success', 'Buku berhasil diperbarui!');
+    }
+
+    public function booksDestroy($id)
+    {
+        $book = Book::where('seller_id', Auth::id())->findOrFail($id);
+        $book->delete();
+
+        return redirect()->route('seller.books')->with('success', 'Buku berhasil dihapus!');
     }
 
     public function orders()

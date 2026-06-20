@@ -61,6 +61,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->group(function () {
     Route::get('/dashboard', [SellerController::class, 'dashboard'])->name('dashboard');
     Route::get('/books', [SellerController::class, 'books'])->name('books');
+    Route::get('/books/create', [SellerController::class, 'booksCreate'])->name('books.create');
+    Route::post('/books', [SellerController::class, 'booksStore'])->name('books.store');
+    Route::get('/books/{id}/edit', [SellerController::class, 'booksEdit'])->name('books.edit');
+    Route::put('/books/{id}', [SellerController::class, 'booksUpdate'])->name('books.update');
+    Route::delete('/books/{id}', [SellerController::class, 'booksDestroy'])->name('books.destroy');
     Route::get('/orders', [SellerController::class, 'orders'])->name('orders');
     Route::get('/revenue', [SellerController::class, 'revenue'])->name('revenue');
     Route::get('/reviews', [SellerController::class, 'reviews'])->name('reviews');
