@@ -95,6 +95,25 @@
     border-color: #e94560;
     color: #e94560;
 }
+.tab-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 9999px;
+    transition: all 0.2s;
+}
+.filter-tab.active .tab-badge:not(.bg-red-500) {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+}
+.filter-tab:not(.active) .tab-badge {
+    background: #e2e8f0;
+    color: #475569;
+}
+.dark .filter-tab:not(.active) .tab-badge {
+    background: #334155;
+    color: #cbd5e1;
+}
 .notif-card {
     display: flex;
     align-items: flex-start;
@@ -209,12 +228,12 @@
             <div class="flex flex-wrap gap-2" x-data="{ tab: 'all' }">
                 <button @click="tab='all'" :class="tab==='all' ? 'active' : ''" class="filter-tab">
                     Semua
-                    <span class="bg-white/20 dark:bg-slate-700 text-xs font-bold px-1.5 py-0.5 rounded-full">{{ $total }}</span>
+                    <span class="tab-badge">{{ $total }}</span>
                 </button>
                 <button @click="tab='unread'" :class="tab==='unread' ? 'active' : ''" class="filter-tab">
                     Belum Dibaca
                     @if($unread > 0)
-                    <span class="bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">{{ $unread }}</span>
+                    <span class="tab-badge bg-red-500 text-white border-none">{{ $unread }}</span>
                     @endif
                 </button>
                 <button @click="tab='sale'" :class="tab==='sale' ? 'active' : ''" class="filter-tab">
