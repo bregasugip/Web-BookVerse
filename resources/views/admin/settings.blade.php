@@ -68,23 +68,31 @@
         {{-- Section: Profil Admin --}}
         <div x-show="activeTab === 'profile'" x-transition class="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-6">
             <h3 class="text-base font-bold text-gray-900 dark:text-white mb-4">Profil Admin</h3>
-            <form class="space-y-4">
+            <form action="{{ route('profile.update') }}" method="POST" class="space-y-4">
+                @csrf
+                @method('patch')
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-gray-500 dark:text-slate-400 mb-1">Nama Lengkap</label>
-                        <input type="text" value="Admin Utama" class="form-input text-sm w-full">
+                        <input type="text" name="name" value="{{ old('name', auth()->user()->name) }}" class="form-input text-sm w-full rounded-xl border-gray-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white">
+                        @error('name')
+                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-gray-500 dark:text-slate-400 mb-1">Username</label>
-                        <input type="text" value="superadmin" class="form-input text-sm w-full">
+                        <label class="block text-xs font-semibold text-gray-500 dark:text-slate-400 mb-1">Role</label>
+                        <input type="text" value="{{ ucfirst(auth()->user()->role) }}" disabled class="form-input text-sm w-full bg-gray-50 dark:bg-slate-700 text-gray-500 rounded-xl">
                     </div>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-500 dark:text-slate-400 mb-1">Email</label>
-                    <input type="email" value="superadmin@bookverse.com" class="form-input text-sm w-full">
+                    <input type="email" name="email" value="{{ old('email', auth()->user()->email) }}" class="form-input text-sm w-full rounded-xl border-gray-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white">
+                    @error('email')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
                 <div class="border-t border-gray-100 dark:border-slate-700 pt-4 flex justify-end">
-                    <button type="button" class="btn-primary text-sm px-4 py-2">Simpan Perubahan</button>
+                    <button type="submit" class="btn-primary text-sm px-4 py-2 rounded-xl">Simpan Perubahan</button>
                 </div>
             </form>
         </div>
@@ -92,15 +100,16 @@
         {{-- Section: Konfigurasi Sistem --}}
         <div x-show="activeTab === 'system'" x-transition class="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-6">
             <h3 class="text-base font-bold text-gray-900 dark:text-white mb-4">Konfigurasi Sistem</h3>
-            <form class="space-y-4">
+            <form action="{{ route('admin.settings.update') }}" method="POST" class="space-y-4">
+                @csrf
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-gray-500 dark:text-slate-400 mb-1">Biaya Layanan Platform (%)</label>
-                        <input type="number" value="1" min="0" max="100" class="form-input text-sm w-full">
+                        <input type="number" value="1" min="0" max="100" class="form-input text-sm w-full rounded-xl border-gray-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-gray-500 dark:text-slate-400 mb-1">Pendaftaran Penjual Baru</label>
-                        <select class="form-input text-sm w-full">
+                        <select class="form-input text-sm w-full rounded-xl border-gray-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white">
                             <option value="auto">Aktif Otomatis</option>
                             <option value="moderated" selected>Perlu Persetujuan</option>
                             <option value="closed">Ditutup</option>
@@ -118,7 +127,7 @@
                     </label>
                 </div>
                 <div class="border-t border-gray-100 dark:border-slate-700 pt-4 flex justify-end">
-                    <button type="button" class="btn-primary text-sm px-4 py-2">Simpan Konfigurasi</button>
+                    <button type="submit" class="btn-primary text-sm px-4 py-2 rounded-xl">Simpan Konfigurasi</button>
                 </div>
             </form>
         </div>
@@ -126,19 +135,30 @@
         {{-- Section: Keamanan & Akses --}}
         <div x-show="activeTab === 'security'" x-transition class="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-6">
             <h3 class="text-base font-bold text-gray-900 dark:text-white mb-4">Keamanan & Akses</h3>
-            <form class="space-y-4">
+            <form action="{{ route('password.update') }}" method="POST" class="space-y-4">
+                @csrf
+                @method('put')
                 <div>
                     <label class="block text-xs font-semibold text-gray-500 dark:text-slate-400 mb-1">Password Saat Ini</label>
-                    <input type="password" placeholder="••••••••" class="form-input text-sm w-full">
+                    <input type="password" name="current_password" placeholder="••••••••" class="form-input text-sm w-full rounded-xl border-gray-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white">
+                    @error('current_password')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-gray-500 dark:text-slate-400 mb-1">Password Baru</label>
-                        <input type="password" placeholder="••••••••" class="form-input text-sm w-full">
+                        <input type="password" name="password" placeholder="••••••••" class="form-input text-sm w-full rounded-xl border-gray-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white">
+                        @error('password')
+                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-gray-500 dark:text-slate-400 mb-1">Konfirmasi Password Baru</label>
-                        <input type="password" placeholder="••••••••" class="form-input text-sm w-full">
+                        <input type="password" name="password_confirmation" placeholder="••••••••" class="form-input text-sm w-full rounded-xl border-gray-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white">
+                        @error('password_confirmation')
+                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
                 <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-slate-900/40 rounded-xl">
@@ -152,7 +172,7 @@
                     </label>
                 </div>
                 <div class="border-t border-gray-100 dark:border-slate-700 pt-4 flex justify-end">
-                    <button type="button" class="btn-primary text-sm px-4 py-2">Perbarui Password</button>
+                    <button type="submit" class="btn-primary text-sm px-4 py-2 rounded-xl">Perbarui Password</button>
                 </div>
             </form>
         </div>
@@ -160,7 +180,8 @@
         {{-- Section: Notifikasi Email --}}
         <div x-show="activeTab === 'notifications'" x-transition class="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-6">
             <h3 class="text-base font-bold text-gray-900 dark:text-white mb-4">Notifikasi Email</h3>
-            <form class="space-y-4">
+            <form action="{{ route('admin.settings.update') }}" method="POST" class="space-y-4">
+                @csrf
                 <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-slate-900/40 rounded-xl">
                     <div>
                         <p class="text-sm font-semibold text-gray-900 dark:text-white">Notifikasi Pesanan Baru</p>
@@ -192,7 +213,7 @@
                     </label>
                 </div>
                 <div class="border-t border-gray-100 dark:border-slate-700 pt-4 flex justify-end">
-                    <button type="button" class="btn-primary text-sm px-4 py-2">Simpan Preferensi</button>
+                    <button type="submit" class="btn-primary text-sm px-4 py-2 rounded-xl">Simpan Preferensi</button>
                 </div>
             </form>
         </div>

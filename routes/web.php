@@ -54,6 +54,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/orders', [AdminController::class, 'orders'])->name('orders');
     Route::get('/finance', [AdminController::class, 'finance'])->name('finance');
     Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
+    Route::post('/settings', [AdminController::class, 'settingsUpdate'])->name('settings.update');
 });
 
 // Rute khusus Seller

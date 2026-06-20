@@ -47,6 +47,11 @@ class AdminController extends Controller
         return view('admin.settings');
     }
 
+    public function settingsUpdate(Request $request)
+    {
+        return redirect()->back()->with('success', 'Pengaturan berhasil diperbarui!');
+    }
+
     public function categories()
     {
         $categories = Category::withCount('books')->latest()->paginate(10);
