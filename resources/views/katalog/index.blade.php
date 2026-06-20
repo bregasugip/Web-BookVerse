@@ -37,12 +37,12 @@
                     </button>
                     <div x-show="openCat" class="space-y-2">
                         <label class="flex items-center gap-2.5 cursor-pointer group">
-                            <input type="radio" name="category" value="" {{ !request('category') ? 'checked' : '' }} class="w-4 h-4 accent-red-500">
+                            <input type="radio" name="category" value="" {{ !request('category') ? 'checked' : '' }} onchange="this.form.submit()" class="w-4 h-4 accent-red-500">
                             <span class="text-sm text-gray-600 dark:text-gray-400 group-hover:text-red-500 transition-colors">Semua</span>
                         </label>
                         @foreach($categories as $cat)
                         <label class="flex items-center gap-2.5 cursor-pointer group">
-                            <input type="radio" name="category" value="{{ $cat->slug }}" {{ request('category') === $cat->slug ? 'checked' : '' }} class="w-4 h-4 accent-red-500">
+                            <input type="radio" name="category" value="{{ $cat->slug }}" {{ request('category') === $cat->slug ? 'checked' : '' }} onchange="this.form.submit()" class="w-4 h-4 accent-red-500">
                             <span class="text-sm text-gray-600 dark:text-gray-400 group-hover:text-red-500 transition-colors">{{ $cat->name }}</span>
                         </label>
                         @endforeach
@@ -57,8 +57,8 @@
                     </button>
                     <div x-show="openPrice" class="space-y-3">
                         <div class="flex gap-2">
-                            <input type="number" name="min_price" placeholder="Min" class="form-input text-sm w-full" value="{{ request('min_price') }}">
-                            <input type="number" name="max_price" placeholder="Max" class="form-input text-sm w-full" value="{{ request('max_price') }}">
+                            <input type="number" name="min_price" placeholder="Min" onchange="this.form.submit()" class="form-input text-sm w-full" value="{{ request('min_price') }}">
+                            <input type="number" name="max_price" placeholder="Max" onchange="this.form.submit()" class="form-input text-sm w-full" value="{{ request('max_price') }}">
                         </div>
                         @php
                         $priceRanges = [
@@ -71,7 +71,7 @@
                         @endphp
                         @foreach($priceRanges as $range)
                         <label class="flex items-center gap-2.5 cursor-pointer group">
-                            <input type="radio" name="price_range" value="{{ $range[0] }}" {{ request('price_range', 'all') === $range[0] ? 'checked' : '' }} class="w-4 h-4 accent-red-500">
+                            <input type="radio" name="price_range" value="{{ $range[0] }}" {{ request('price_range', 'all') === $range[0] ? 'checked' : '' }} onchange="this.form.submit()" class="w-4 h-4 accent-red-500">
                             <span class="text-sm text-gray-600 dark:text-gray-400 group-hover:text-red-500 transition-colors">{{ $range[1] }}</span>
                         </label>
                         @endforeach

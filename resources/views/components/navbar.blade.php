@@ -33,8 +33,8 @@
                     </button>
                     <div x-show="open" @click.outside="open = false" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
                         class="absolute top-full left-0 mt-2 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-gray-100 dark:border-slate-700 py-2 z-50">
-                        @foreach(['Novel', 'Bisnis', 'Edukasi', 'Fiksi Ilmiah', 'Sejarah', 'Agama', 'Komik', 'Self Help'] as $cat)
-                        <a href="/katalog?kategori={{ strtolower($cat) }}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-500">{{ $cat }}</a>
+                        @foreach(\App\Models\Category::where('is_active', true)->get() as $cat)
+                        <a href="/katalog?category={{ $cat->slug }}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-500">{{ $cat->name }}</a>
                         @endforeach
                     </div>
                 </div>
