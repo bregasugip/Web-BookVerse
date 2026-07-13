@@ -105,7 +105,7 @@ Buka file `.env` di text editor Anda, lalu sesuaikan koneksi database Anda:
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=bookverse
+DB_DATABASE=bookstore
 DB_USERNAME=root
 DB_PASSWORD=
 ```
